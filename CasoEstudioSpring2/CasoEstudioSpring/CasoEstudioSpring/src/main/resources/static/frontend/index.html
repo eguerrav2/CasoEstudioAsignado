@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Equipos de Fútbol</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .auth-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .auth-section.hidden {
+            display: none;
+        }
+
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .main-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 15px 30px;
+            background: none;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .equipos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .equipo-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .equipo-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .equipo-card h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .equipo-card p {
+            margin: 5px 0;
+            opacity: 0.9;
+        }
+
+        .estadisticas {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .estadisticas-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+        }
+
+        .card-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>⚽ Gestión de Equipos de Fútbol</h1>
+        <p>Sistema con Arquitectura Hexagonal + DDD</p>
+    </div>
+
+    <!-- Sección de Autenticación -->
+    <div id="authSection" class="auth-section">
+        <h2>🔐 Iniciar Sesión</h2>
+        <div id="alertContainer"></div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Usuario</label>
+                <input type="text" id="username" value="admin" required>
+            </div>
+            <div class="form-group">
+                <label>Contraseña</label>
+                <input type="password" id="password" value="admin123" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
+        </form>
+    </div>
+
+    <!-- Sección Principal -->
+    <div id="mainSection" class="main-section hidden">
+        <div class="user-info">
+            <div>
+                <strong>Usuario:</strong> <span id="currentUser"></span>
+                <strong style="margin-left: 20px;">Rol:</strong> <span id="currentRole"></span>
+            </div>
+            <button class="btn btn-danger" onclick="logout()">Cerrar Sesión</button>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('equipos')">Equipos</button>
+            <button class="tab" onclick="showTab('crear')">Crear Equipo</button>
+            <button class="tab" onclick="showTab('partidos')">Registrar Partido</button>
+            <button class="tab" onclick="showTab('campeonatos')">🏆 Campeonatos</button>
+            <button class="tab" onclick="showTab('buscar')">🔍 Buscar por País</button>
+        </div>
+
+        <!-- Tab: Lista de Equipos -->
+        <div id="equiposTab" class="tab-content active">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>Lista de Equipos</h2>
+                <button class="btn btn-success" onclick="cargarEquipos()">🔄 Recargar</button>
+            </div>
+            <div id="loadingEquipos" class="loading">
+                <div class="spinner"></div>
+                <p>Cargando equipos...</p>
+            </div>
+            <div id="equiposGrid" class="equipos-grid"></div>
+        </div>
+
+        <!-- Tab: Crear Equipo -->
+        <div id="crearTab" class="tab-content">
+            <h2>Crear Nuevo Equipo</h2>
+            <form id="crearEquipoForm">
+                <div class="form-group">
+                    <label>Nombre del Equipo *</label>
+                    <input type="text" id="nombreEquipo" required>
+                </div>
+                <div class="form-group">
+                    <label>Eslogan</label>
+                    <input type="text" id="eslogan">
+                </div>
+                <div class="form-group">
+                    <label>Técnico *</label>
+                    <input type="text" id="tecnico" required>
+                </div>
+                <div class="form-group">
+                    <label>País *</label>
+                    <input type="text" id="pais" required>
+                </div>
+                <div class="form-group">
+                    <label>Ciudad *</label>
+                    <input type="text" id="ciudad" required>
+                </div>
+                <div class="form-group">
+                    <label>Categoría *</label>
+                    <input type="text" id="categoria" required>
+                </div>
+                <button type="submit" class="btn btn-success">Crear Equipo</button>
+            </form>
+        </div>
+
+        <!-- Tab: Registrar Partido -->
+        <div id="partidosTab" class="tab-content">
+            <h2>Registrar Resultado de Partido</h2>
+            <form id="registrarPartidoForm">
+                <div class="form-group">
+                    <label>Seleccionar Equipo *</label>
+                    <select id="equipoSelect" required>
+                        <option value="">Seleccione un equipo...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Resultado *</label>
+                    <select id="resultado" required>
+                        <option value="GANADO">Ganado</option>
+                        <option value="EMPATE">Empate</option>
+                        <option value="PERDIDO">Perdido</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Goles *</label>
+                    <input type="number" id="goles" min="0" value="0" required>
+                </div>
+                <button type="submit" class="btn btn-warning">Registrar Partido</button>
+            </form>
+        </div>
+
+        <!-- Tab: Campeonatos -->
+        <div id="campeonatosTab" class="tab-content">
+            <h2>🏆 Registrar Campeonato Ganado</h2>
+            <form id="registrarCampeonatoForm">
+                <div class="form-group">
+                    <label>Seleccionar Equipo *</label>
+                    <select id="equipoCampeonatoSelect" required>
+                        <option value="">Seleccione un equipo...</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Registrar Campeonato</button>
+            </form>
+        </div>
+
+        <!-- Tab: Buscar por País -->
+        <div id="buscarTab" class="tab-content">
+            <h2>🔍 Buscar Equipos por País</h2>
+            <form id="buscarPaisForm">
+                <div class="form-group">
+                    <label>País</label>
+                    <input type="text" id="buscarPais" placeholder="Ej: España, Colombia, Argentina" required>
+                </div>
+                <button type="submit" class="btn btn-info">Buscar</button>
+            </form>
+            <div id="resultadosBusqueda" class="equipos-grid" style="margin-top: 30px;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = 'http://localhost:8080/api/v1';
+    let token = localStorage.getItem('token');
+    let currentUser = localStorage.getItem('currentUser');
+    let currentRole = localStorage.getItem('currentRole');
+
+    // Inicialización
+    document.addEventListener('DOMContentLoaded', () => {
+        if (token) {
+            mostrarMainSection();
+            cargarEquipos();
+        }
+    });
+
+    // Login
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+
+        try {
+            const response = await fetch(`${API_URL}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nombre: username, clave: password })
+            });
+
+            if (!response.ok) throw new Error('Credenciales inválidas');
+
+            const data = await response.json();
+            token = data.token;
+            currentUser = data.usuario.nombre;
+            currentRole = data.usuario.rol;
+
+            localStorage.setItem('token', token);
+            localStorage.setItem('currentUser', currentUser);
+            localStorage.setItem('currentRole', currentRole);
+
+            mostrarAlerta('Inicio de sesión exitoso', 'success');
+            setTimeout(mostrarMainSection, 1000);
+        } catch (error) {
+            mostrarAlerta('Error: ' + error.message, 'error');
+        }
+    });
+
+    function mostrarMainSection() {
+        document.getElementById('authSection').classList.add('hidden');
+        document.getElementById('mainSection').classList.remove('hidden');
+        document.getElementById('currentUser').textContent = currentUser;
+        document.getElementById('currentRole').textContent = currentRole;
+        cargarEquipos();
+        cargarEquiposSelect();
+    }
+
+    function logout() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('currentUser');
+        localStorage.removeItem('currentRole');
+        token = null;
+        location.reload();
+    }
+
+    // Cargar Equipos
+    async function cargarEquipos() {
+        const loading = document.getElementById('loadingEquipos');
+        const grid = document.getElementById('equiposGrid');
+
+        loading.style.display = 'block';
+        grid.innerHTML = '';
+
+        try {
+            const response = await fetch(`${API_URL}/equipos`);
+            const equipos = await response.json();
+
+            loading.style.display = 'none';
+
+            if (equipos.length === 0) {
+                grid.innerHTML = '<p>No hay equipos registrados</p>';
+                return;
+            }
+
+            equipos.forEach(equipo => {
+                const card = document.createElement('div');
+                card.className = 'equipo-card';
+                card.innerHTML = `
+                    <h3>${equipo.nombre}</h3>
+                    <p><strong>ID:</strong> ${equipo.id}</p>
+                    <p><strong>Eslogan:</strong> ${equipo.eslogan}</p>
+                    <p><strong>Técnico:</strong> ${equipo.tecnico}</p>
+                    <p><strong>País:</strong> ${equipo.pais}</p>
+                    <p><strong>Ciudad:</strong> ${equipo.ciudad}</p>
+                    <p><strong>Categoría:</strong> ${equipo.categoria}</p>
+                    <div class="estadisticas">
+                        <strong>📊 Estadísticas</strong>
+                        <div class="estadisticas-row">
+                            <span>Partidos Jugados:</span>
+                            <strong>${equipo.estadisticas.numPartidosJugados}</strong>
+                        </div>
+                        <div class="estadisticas-row">
+                            <span>Partidos Ganados:</span>
+                            <strong>${equipo.estadisticas.numPartidosGanados}</strong>
+                        </div>
+                        <div class="estadisticas-row">
+                            <span>Empates:</span>
+                            <strong>${equipo.estadisticas.numEmpates}</strong>
+                        </div>
+                        <div class="estadisticas-row">
+                            <span>Goles:</span>
+                            <strong>${equipo.estadisticas.numGoles}</strong>
+                        </div>
+                        <div class="estadisticas-row">
+                            <span>🏆 Campeonatos:</span>
+                            <strong>${equipo.estadisticas.numCampeonatos}</strong>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-danger btn-sm" onclick="eliminarEquipo('${equipo.id}')">🗑️ Eliminar</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        } catch (error) {
+            loading.style.display = 'none';
+            mostrarAlerta('Error al cargar equipos: ' + error.message, 'error');
+        }
+    }
+
+    // Cargar equipos en select
+    async function cargarEquiposSelect() {
+        try {
+            const response = await fetch(`${API_URL}/equipos`);
+            const equipos = await response.json();
+
+            const selects = ['equipoSelect', 'equipoCampeonatoSelect'];
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                select.innerHTML = '<option value="">Seleccione un equipo...</option>';
+                equipos.forEach(equipo => {
+                    const option = document.createElement('option');
+                    option.value = equipo.id;
+                    option.textContent = equipo.nombre;
+                    select.appendChild(option);
+                });
+            });
+        } catch (error) {
+            console.error('Error al cargar equipos en select:', error);
+        }
+    }
+
+    // Crear Equipo
+    document.getElementById('crearEquipoForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const equipo = {
+            nombre: document.getElementById('nombreEquipo').value,
+            eslogan: document.getElementById('eslogan').value,
+            tecnico: document.getElementById('tecnico').value,
+            pais: document.getElementById('pais').value,
+            ciudad: document.getElementById('ciudad').value,
+            categoria: document.getElementById('categoria').value
+        };
+
+        try {
+            const response = await fetch(`${API_URL}/equipos`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(equipo)
+            });
+
+            if (!response.ok) throw new Error('Error al crear equipo');
+
+            mostrarAlerta('Equipo creado exitosamente', 'success');
+            document.getElementById('crearEquipoForm').reset();
+            cargarEquipos();
+            cargarEquiposSelect();
+            showTab('equipos');
+        } catch (error) {
+            mostrarAlerta('Error: ' + error.message, 'error');
+        }
+    });
+
+    // Eliminar Equipo (NUEVA FUNCIÓN)
+    async function eliminarEquipo(id) {
+        if (!confirm('¿Está seguro de eliminar este equipo? Esta acción no se puede deshacer.')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_URL}/equipos/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (!response.ok) throw new Error('Error al eliminar equipo');
+
+            mostrarAlerta('✅ Equipo eliminado correctamente', 'success');
+            cargarEquipos();
+            cargarEquiposSelect();
+        } catch (error) {
+            mostrarAlerta('Error: ' + error.message, 'error');
+        }
+    }
+
+    // Registrar Partido
+    document.getElementById('registrarPartidoForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const equipoId = document.getElementById('equipoSelect').value;
+        const resultado = document.getElementById('resultado').value;
+        const goles = parseInt(document.getElementById('goles').value);
+
+        try {
+            const response = await fetch(`${API_URL}/equipos/${equipoId}/partidos`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ resultado, goles })
+            });
+
+            if (!response.ok) throw new Error('Error al registrar partido');
+
+            mostrarAlerta('Partido registrado exitosamente', 'success');
+            document.getElementById('registrarPartidoForm').reset();
+            cargarEquipos();
+            showTab('equipos');
+        } catch (error) {
+            mostrarAlerta('Error: ' + error.message, 'error');
+        }
+    });
+
+    // Registrar Campeonato (NUEVA FUNCIÓN)
+    document.getElementById('registrarCampeonatoForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const equipoId = document.getElementById('equipoCampeonatoSelect').value;
+
+        try {
+            const response = await fetch(`${API_URL}/equipos/${equipoId}/campeonatos`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (!response.ok) throw new Error('Error al registrar campeonato');
+
+            mostrarAlerta('🏆 ¡Campeonato registrado exitosamente!', 'success');
+            document.getElementById('registrarCampeonatoForm').reset();
+            cargarEquipos();
+            showTab('equipos');
+        } catch (error) {
+            mostrarAlerta('Error: ' + error.message, 'error');
+        }
+    });
+
+    // Buscar por País (NUEVA FUNCIÓN)
+    document.getElementById('buscarPaisForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const pais = document.getElementById('buscarPais').value;
+        const resultadosDiv = document.getElementById('resultadosBusqueda');
+
+        resultadosDiv.innerHTML = '<div class="loading" style="display: block;"><div class="spinner"></div><p>Buscando...</p></div>';
+
+        try {
+            const response = await fetch(`${API_URL}/equipos/pais/${encodeURIComponent(pais)}`);
+
+            if (!response.ok) throw new Error('No se encontraron equipos para ese país');
+
+            const equipos = await response.json();
+
+            resultadosDiv.innerHTML = '';
+
+            if (equipos.length === 0) {
+                resultadosDiv.innerHTML = '<p>No se encontraron equipos para ese país</p>';
+                return;
+            }
+
+            mostrarAlerta(`Se encontraron ${equipos.length} equipos de ${pais}`, 'success');
+
+            equipos.forEach(equipo => {
+                const card = document.createElement('div');
+                card.className = 'equipo-card';
+                card.innerHTML = `
+                    <h3>${equipo.nombre}</h3>
+                    <p><strong>ID:</strong> ${equipo.id}</p>
+                    <p><strong>Eslogan:</strong> ${equipo.eslogan}</p>
+                    <p><strong>Técnico:</strong> ${equipo.tecnico}</p>
+                    <p><strong>País:</strong> ${equipo.pais}</p>
+                    <p><strong>Ciudad:</strong> ${equipo.ciudad}</p>
+                    <p><strong>Categoría:</strong> ${equipo.categoria}</p>
+                    <div class="estadisticas">
+                        <strong>📊 Estadísticas</strong>
+                        <div class="estadisticas-row">
+                            <span>Partidos Jugados:</span>
+                            <strong>${equipo.estadisticas.numPartidosJugados}</strong>
+                        </div>
+                        <div class="estadisticas-row">
+                            <span>Partidos Ganados:</span>
+                            <strong>${equipo.estadisticas.numPartidosGanados}</strong>
+                        </div>
+                        <div class="estadisticas-row">
+                            <span>Empates:</span>
+                            <strong>${equipo.estadisticas.numEmpates}</strong>
+                        </div>
+                        <div class="estadisticas-row">
+                            <span>Goles:</span>
+                            <strong>${equipo.estadisticas.numGoles}</strong>
+                        </div>
+                        <div class="estadisticas-row">
+                            <span>🏆 Campeonatos:</span>
+                            <strong>${equipo.estadisticas.numCampeonatos}</strong>
+                        </div>
+                    </div>
+                `;
+                resultadosDiv.appendChild(card);
+            });
+        } catch (error) {
+            resultadosDiv.innerHTML = '';
+            mostrarAlerta('Error: ' + error.message, 'error');
+        }
+    });
+
+    // Funciones auxiliares
+    function showTab(tabName) {
+        document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+        event.target.classList.add('active');
+        document.getElementById(tabName + 'Tab').classList.add('active');
+    }
+
+    function mostrarAlerta(mensaje, tipo) {
+        const container = document.getElementById('alertContainer');
+        const alert = document.createElement('div');
+        alert.className = `alert alert-${tipo}`;
+        alert.textContent = mensaje;
+        container.appendChild(alert);
+
+        setTimeout(() => alert.remove(), 5000);
+    }
+</script>
+</body>
+</html>
