@@ -60,20 +60,20 @@ public class EquipoFutbolRepositoryAdapter implements EquipoFutbolRepositoryPort
     @Override
     public Optional<EquipoFutbol> buscarPorId(String id) {
         return jpaRepository.findById(id)
-                .map(this::entityToDomain);  // ⬅️ USAR MÉTODO AUXILIAR
+                .map(this::entityToDomain);
     }
 
     @Override
     public List<EquipoFutbol> buscarTodos() {
         return jpaRepository.findAll().stream()
-                .map(this::entityToDomain)  // ⬅️ USAR MÉTODO AUXILIAR
+                .map(this::entityToDomain)
                 .collect(Collectors.toList());
     }
 
     @Override
     public List<EquipoFutbol> buscarPorPais(String pais) {
         return jpaRepository.findByPais(pais).stream()
-                .map(this::entityToDomain)  // ⬅️ USAR MÉTODO AUXILIAR
+                .map(this::entityToDomain)
                 .collect(Collectors.toList());
     }
 
